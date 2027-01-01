@@ -18,10 +18,13 @@ The standalone binary is built with CGO disabled. Development builds report `dev
 
 ## CLI conventions
 
-- Results go to stdout. Diagnostics go to stderr. Use `--format text` (default) or `--format json` for version information. Help always uses plain text, including with `--format json`. Unknown help topics are rejected.
+- Results go to stdout. Diagnostics go to stderr. Use `--format text` (default) or `--format json` for version information. Help always uses plain text, including with `--format json`.
+- After flag parsing succeeds, `--help` takes precedence over positional arguments and option validation. For example, `csb version --format invalid --help` prints help. An unknown flag still fails. Without `--help`, `csb help unknown` exits with code 2.
 - `--log-level` accepts `debug`, `info` (default), `warn` or `error`. Raw arguments and underlying error details are omitted.
 - `--codex-home` is reserved for upcoming session commands. Help and version ignore it.
-- Exit codes are 0 for success, 1 for execution or stdout write failure, 2 for invalid usage and 130 for cancellation via Ctrl+C. Discard incomplete output after a write failure.
+- Exit codes are 0 for success, 1 for execution or stdout write failure, 2 for invalid usage and 130 for cancellation via Ctrl+C.
+- When errors overlap, stdout failure takes priority over cancellation, followed by invalid usage and other execution failures. Discard incomplete output after a write failure.
+- On Unix, if a downstream reader closes early, the next stdout write may terminate csb via `SIGPIPE`. Shells commonly report status 141 for that process. The pipeline status depends on your shell settings.
 
 ## Development
 

@@ -25,6 +25,9 @@ func usageArgs(validate cobra.PositionalArgs) cobra.PositionalArgs {
 
 // Only return fixed messages, even when a known error wraps private data.
 func classify(err error) (int, string) {
+	if errors.Is(err, errOutput) {
+		return 1, errOutput.Error()
+	}
 	if errors.Is(err, context.Canceled) {
 		return 130, "command cancelled"
 	}
@@ -32,9 +35,6 @@ func classify(err error) (int, string) {
 		if errors.Is(err, known) {
 			return 2, known.Error()
 		}
-	}
-	if errors.Is(err, errOutput) {
-		return 1, errOutput.Error()
 	}
 	return 1, "command execution failed"
 }

@@ -9,16 +9,19 @@ import (
 )
 
 func TestTextHelp(t *testing.T) {
-	for _, args := range []string{"--format json", "version --help --format json", "help version --format json", "help"} {
+	for _, args := range []string{
+		"--format json", "version --help --format json", "help version --format json", "help",
+		"help SECRET --help", "SECRET --help", "version --format SECRET --help",
+	} {
 		var out, diag bytes.Buffer
-		if code := Run(context.Background(), strings.Fields(args), &out, &diag, Build{}); code != 0 || !strings.Contains(out.String(), "Usage:") || diag.Len() != 0 {
+		if code := Run(context.Background(), strings.Fields(args), &out, &diag, Build{}); code != 0 || !strings.Contains(out.String(), "Usage:") || strings.Contains(out.String(), "SECRET") || diag.Len() != 0 {
 			t.Errorf("%s: %d %q %q", args, code, out.String(), diag.String())
 		}
 	}
 }
 
-func TestHelpTopic(t *testing.T) {
-	for _, args := range []string{"help SECRET", "help version SECRET"} {
+func TestInvalidHelpInput(t *testing.T) {
+	for _, args := range []string{"help SECRET", "help version SECRET", "help version --format SECRET", "version --SECRET --help"} {
 		var out, diag bytes.Buffer
 		if code := Run(context.Background(), strings.Fields(args), &out, &diag, Build{}); code != 2 || out.Len() != 0 || diag.Len() == 0 || strings.Contains(diag.String(), "SECRET") {
 			t.Errorf("%s: code %d, stdout size %d, stderr %q", args, code, out.Len(), diag.String())

@@ -21,3 +21,22 @@ func TestWrappedErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestJoinedErrorPriority(t *testing.T) {
+	for _, tc := range []struct {
+		first, second error
+		code          int
+	}{
+		{errOutput, context.Canceled, 1},
+		{errOutput, errFormat, 1},
+		{context.Canceled, errUsage, 130},
+		{errUsage, errors.New("SECRET"), 2},
+	} {
+		for _, err := range []error{errors.Join(tc.first, tc.second), errors.Join(tc.second, tc.first)} {
+			code, msg := classify(err)
+			if code != tc.code || strings.Contains(msg, "SECRET") {
+				t.Errorf("joined %v: got %d %q, want %d", err, code, msg, tc.code)
+			}
+		}
+	}
+}
