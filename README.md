@@ -24,4 +24,6 @@ The standalone binary is built with CGO disabled. Development builds report `dev
 
 ## Development
 
+Follow the [CLI extension guide](docs/cli.md) when adding or changing commands.
+
 Before every commit, including documentation-only changes, run `make fmt`, review the diff, then run `make vet test build`. Use `make clean` to remove the binary. See [AGENTS.md](AGENTS.md) for branch, PR and release rules.
