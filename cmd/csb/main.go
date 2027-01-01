@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"os"
+	"os/signal"
 
 	"github.com/Iristack/codex-session-bridge/internal/cli"
 )
@@ -13,5 +15,8 @@ var (
 )
 
 func main() {
-	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr, cli.Build{Version: version, Commit: commit, BuildTime: buildTime}))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	code := cli.Run(ctx, os.Args[1:], os.Stdout, os.Stderr, cli.Build{Version: version, Commit: commit, BuildTime: buildTime})
+	stop()
+	os.Exit(code)
 }
