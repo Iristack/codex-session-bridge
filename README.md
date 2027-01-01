@@ -24,4 +24,4 @@ The standalone binary is built with CGO disabled. Development builds report `dev
 
 ## Development
 
-Run `make vet test build` before submitting changes. Use `make fmt` to format Go sources and `make clean` to remove the binary. See [AGENTS.md](AGENTS.md) for branch, PR and release rules.
+Before every commit, including documentation-only changes, run `make fmt`, review the diff, then run `make vet test build`. Use `make clean` to remove the binary. See [AGENTS.md](AGENTS.md) for branch, PR and release rules.
