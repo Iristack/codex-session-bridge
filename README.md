@@ -1,0 +1,27 @@
+# Codex Session Bridge (csb)
+
+CSB aims to diagnose local Codex session compatibility when switching between GPT and DeepSeek. The current CLI provides help and build information only. It does not open Codex data, contact model services or replay tools.
+
+## Build and run
+
+Use Go 1.25 or later and Make.
+
+```sh
+make build
+bin/csb --help
+bin/csb version
+bin/csb version --format json
+```
+
+The standalone binary is built with CGO disabled. Development builds report `dev`. For a release, set `VERSION` to the SemVer 2.0.0 version. Make records the current short commit and UTC build time. Override `COMMIT` and `BUILD_TIME` for reproducible metadata.
+
+## CLI conventions
+
+- Results go to stdout. Diagnostics go to stderr. Use `--format text` (default) or `--format json` for version information.
+- `--log-level` accepts `debug`, `info` (default), `warn` or `error`. Raw arguments and underlying error details are omitted.
+- `--codex-home` is reserved for upcoming session commands. Help and version ignore it.
+- Exit codes are 0 for success, 1 for version output failure and 2 for invalid command or arguments.
+
+## Development
+
+Run `make vet test build` before submitting changes. Use `make fmt` to format Go sources and `make clean` to remove the binary. See [AGENTS.md](AGENTS.md) for branch, PR and release rules.
